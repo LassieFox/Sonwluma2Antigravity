@@ -1,0 +1,26 @@
+[Unit]
+Description=SnowLuma-Antigravity agy bridge (localhost only)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=agybot
+Group=agybot
+WorkingDirectory=/opt/sonwluma-agy
+Environment=AGY_BRIDGE_HOST=127.0.0.1
+Environment=AGY_BRIDGE_PORT=8765
+Environment=AGY_BRIDGE_WORKSPACE=/opt/sonwluma-agy/workspace
+Environment=AGY_BIN=/usr/local/bin/agy
+EnvironmentFile=-/etc/sonwluma-agy/bridge.env
+ExecStart=/usr/bin/python3 /opt/sonwluma-agy/agy-bridge/server.py
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/sonwluma-agy/workspace
+
+[Install]
+WantedBy=multi-user.target

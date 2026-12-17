@@ -1,0 +1,17 @@
+{
+  "name": "sonwluma-antigravity",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "QQ (SnowLuma / OneBot v11) 与 Antigravity 之间的本地聊天桥",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/main.js",
+    "check": "node scripts/check.mjs"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}

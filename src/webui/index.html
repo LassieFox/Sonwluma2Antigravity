@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>QQ ↔ Antigravity 本地桥 · 管理页</title>
+<script>
+(() => {
+  const saved = localStorage.getItem('wbTheme');
+  const dark = saved ? saved === 'dark' : window.matchMedia?.('(prefers-color-scheme: dark)').matches;
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+})();
+</script>
+<link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+<header>
+  <h1>QQ ↔ Antigravity 本地桥</h1>
+  <div class="pills" id="pills"></div>
+  <button class="act secondary icon-btn" id="btn-theme" title="切换浅色 / 深色模式">🌙</button>
+</header>
+
+<nav id="nav">
+  <button data-tab="state" class="active">状态</button>
+  <button data-tab="config">配置</button>
+  <button data-tab="sessions">会话</button>
+  <button data-tab="logs">运行日志</button>
+  <button data-tab="audit">审计日志</button>
+  <button data-tab="test">测试 / 发送</button>
+  <button data-tab="setup">部署说明</button>
+</nav>
+
+<main>
+  <div class="banner" id="banner"></div>
+
+  <section id="tab-state" class="active">
+    <h2>运行状态</h2>
+    <div class="control-bar">
+      <label class="sw"><input type="checkbox" class="toggle-switch" id="sw-master"> 总开关</label>
+      <label class="sw"><input type="checkbox" class="toggle-switch" id="sw-dry"> 试运行</label>
+      <label class="sw"><input type="checkbox" class="toggle-switch" id="sw-auto"> 开机自启</label>
+      <div class="segmented" id="seg-backend" title="一键热切换当前生效后端">
+        <button type="button" data-backend="cloud">官方云端 (cloud)</button>
+        <button type="button" data-backend="agy">agy CLI (本机/远程)</button>
+      </div>
+      <div class="spacer"></div>
+      <button class="act danger sm" id="btn-cancel-all">取消全部任务</button>
+    </div>
+
+    <div class="grid" id="stats"></div>
+
+    <h3>配置检查</h3>
+    <div id="issues"></div>
+
+    <h3>实时防护与接听窗口</h3>
+    <div class="split">
+      <div class="panel">
+        <div class="panel-head">
+          <span>限流/超额静默冷却</span>
+          <button class="act secondary sm" id="btn-clear-all-cooldowns" hidden>全部解除</button>
+        </div>
+        <div id="cooldowns"><p class="muted">当前没有处于冷却中的会话。</p></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <span>点名接听窗口 &amp; 空@等待</span>
+          <button class="act secondary sm" id="btn-clear-all-followups" hidden>全部关闭</button>
+        </div>
+        <div id="followups"><p class="muted">当前没有活跃接听窗口。</p></div>
+      </div>
+    </div>
+
+    <h3>队列</h3>
+    <div id="queue"></div>
+
+    <h3>最近处理</h3>
+    <div id="recent"></div>
+  </section>
+
+  <section id="tab-config">
+    <h2>配置</h2>
+    <p class="muted">留空的密钥字段显示为 ********，不修改会保留原值。点右侧 👁️ 可临时切换明文查看。保存后立即热更新（端口与监听地址改动需重启）。</p>
+    <div class="cfg-top-bar">
+      <div class="cfg-nav" id="cfg-nav"></div>
+      <button type="button" class="act secondary sm" id="btn-cfg-expand">全部展开</button>
+      <button type="button" class="act secondary sm" id="btn-cfg-collapse">全部折叠</button>
+    </div>
+    <div id="form"></div>
+    <div class="sticky-save-bar">
+      <span class="dirty-indicator" id="dirty-indicator"><span class="dirty-dot"></span><span>已同步</span></span>
+      <span id="save-msg" class="muted"></span>
+      <div class="spacer"></div>
+      <button type="button" class="act secondary" id="btn-reload">重新载入</button>
+      <button type="button" class="act" id="btn-save">保存配置 (Ctrl+S)</button>
+    </div>
+  </section>
+
+  <section id="tab-sessions">
+    <h2>会话</h2>
+    <p class="muted">私聊与群各自独立；cloud 与 agy 各自保存自己的会话 ID，切换后端不会串线。sessionTtlDays = 0 表示永不清理。</p>
+    <div class="toolbar">
+      <button type="button" class="act" id="btn-sessions-inspect">🔍 查询全部会话实际模型/强度</button>
+      <button type="button" class="act secondary" id="btn-sessions">刷新</button>
+      <button type="button" class="act danger" id="btn-sessions-reset">清空全部会话</button>
+    </div>
+    <div id="sessions-inspect-banner" class="issues" hidden></div>
+    <div id="sessions"></div>
+  </section>
+
+  <section id="tab-logs">
+    <h2>运行日志</h2>
+    <div class="toolbar">
+      <div class="filter-bar" id="log-levels">
+        <button type="button" class="filter-pill active" data-level="all">全部</button>
+        <button type="button" class="filter-pill" data-level="info">Info</button>
+        <button type="button" class="filter-pill" data-level="warn">Warn</button>
+        <button type="button" class="filter-pill" data-level="error">Error</button>
+        <button type="button" class="filter-pill" data-level="audit">Audit</button>
+      </div>
+      <input type="text" id="log-search" placeholder="搜索日志关键词 / 会话..." style="width:240px" />
+      <div class="spacer"></div>
+      <label class="sw"><input type="checkbox" id="auto-logs"> 自动刷新</label>
+      <button type="button" class="act secondary" id="btn-logs">刷新</button>
+    </div>
+    <div id="logs"></div>
+  </section>
+
+  <section id="tab-audit">
+    <h2>审计日志</h2>
+    <p class="muted">每条消息从进入到回传的完整轨迹，点击表格行可展开或收起原始 JSON。</p>
+    <div class="toolbar">
+      <select id="audit-date" style="width:145px" title="选择审计日期"></select>
+      <div class="filter-bar" id="audit-stages">
+        <button type="button" class="filter-pill active" data-stage="all">全部</button>
+        <button type="button" class="filter-pill" data-stage="inbound">入站</button>
+        <button type="button" class="filter-pill" data-stage="backend">模型</button>
+        <button type="button" class="filter-pill" data-stage="outbound">回传</button>
+        <button type="button" class="filter-pill" data-stage="error">错误</button>
+        <button type="button" class="filter-pill" data-stage="config">配置</button>
+        <button type="button" class="filter-pill" data-stage="other">其他</button>
+      </div>
+      <input type="text" id="audit-search" placeholder="搜索会话 / 内容 / 原因..." style="width:220px" />
+      <button type="button" class="act secondary sm" id="btn-audit-clear">清空筛选</button>
+      <div class="spacer"></div>
+      <button type="button" class="act secondary" id="btn-audit">刷新</button>
+    </div>
+    <div id="audit"></div>
+  </section>
+
+  <section id="tab-test">
+    <h2>模拟一条消息</h2>
+    <p class="muted">只做归一化、触发判定与拆段预览，不调用模型、不发送到 QQ，也不会写入会话。</p>
+    <div class="split">
+      <div>
+        <div class="field"><label>会话类型</label><select id="t-scope"><option value="private">私聊</option><option value="group">群</option></select></div>
+        <div class="field" id="field-t-id"><label>私聊 QQ 号</label><input type="text" id="t-id" value="10000"></div>
+        <div class="field" id="field-t-group" style="display:none"><label>群号（群模式）</label><input type="text" id="t-group" value="20000"></div>
+        <div class="field"><label>发送者 QQ</label><input type="text" id="t-sender" value="10001"></div>
+        <div class="field"><label>强制触发（绕过开关/白名单）</label><input type="checkbox" id="t-force" checked style="width:auto"></div>
+        <div class="field"><label>消息文本</label><textarea id="t-text">你好，帮我简单介绍一下你自己。</textarea></div>
+        <div class="row"><button type="button" class="act" id="btn-test">运行预览</button></div>
+      </div>
+      <div>
+        <h3>预览结果</h3>
+        <div id="test-summary"></div>
+        <details open>
+          <summary class="muted" style="cursor:pointer;margin-bottom:6px">完整 JSON 详情</summary>
+          <pre id="test-out">（尚未运行）</pre>
+        </details>
+      </div>
+    </div>
+    <h3>手动发送一条文本（验证 OneBot 配置）</h3>
+    <div class="inline">
+      <select id="s-scope" style="width:110px"><option value="private">私聊</option><option value="group">群</option></select>
+      <input type="text" id="s-id" placeholder="QQ 号 / 群号" style="width:180px">
+      <input type="text" id="s-text" placeholder="要发送的文字" style="width:320px">
+      <button type="button" class="act secondary" id="btn-send">发送</button>
+      <span id="send-msg" class="muted"></span>
+    </div>
+  </section>
+
+  <section id="tab-setup">
+    <h2>部署与配置指引</h2>
+    <div id="setup"></div>
+  </section>
+</main>
+
+<div id="toast-root" aria-live="polite"></div>
+<div id="modal-root" hidden></div>
+<script src="/app.js" defer></script>
+</body>
+</html>

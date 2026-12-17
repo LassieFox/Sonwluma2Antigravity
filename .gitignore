@@ -1,0 +1,11 @@
+node_modules/
+config/config.json
+config/*.tmp
+data/
+logs/
+bak/
+.workbuddy/
+__pycache__/
+*.pyc
+*.log
+.DS_Store

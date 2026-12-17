@@ -1,0 +1,138 @@
+{
+  "_说明": "复制本文件为 config/config.json 后修改。所有留空的字符串都需要你填；端口类配置有默认值。改完可在 WebUI 里热更新，端口/监听地址类改动需重启。",
+
+  "security": {
+    "masterSwitch": false,
+    "dryRun": true,
+    "allowedUsers": [],
+    "allowedUsersEnabled": true,
+    "allowedGroups": [],
+    "allowedGroupsEnabled": true,
+    "commandPrefix": "",
+    "groupRequireMention": true,
+    "mentionKeywords": [],
+    "allowNoticeEvents": true,
+    "followupCount": 5,
+    "followupSeconds": 120,
+    "delegateFollowupUsers": [],
+    "cancelKeywords": ["取消", "停止", "/cancel"]
+  },
+
+  "onebot": {
+    "httpBaseUrl": "",
+    "accessToken": "",
+    "actionTimeoutMs": 60000,
+    "reverseWs": {
+      "enabled": true,
+      "host": "127.0.0.1",
+      "port": 3002,
+      "path": "/onebot/v11/ws",
+      "accessToken": "",
+      "selfIds": []
+    },
+    "httpPost": {
+      "enabled": false,
+      "port": 3003,
+      "path": "/onebot/http-post",
+      "accessToken": ""
+    },
+    "pollFallback": {
+      "enabled": true,
+      "intervalMs": 4000,
+      "onlyWhenDisconnected": true,
+      "count": 30,
+      "catchupMinutes": 10
+    }
+  },
+
+  "backends": {
+    "active": "cloud",
+    "cloud": {
+      "apiKey": "",
+      "baseUrl": "https://generativelanguage.googleapis.com/v1beta/interactions",
+      "agent": "antigravity-preview-09-2026",
+      "environmentMode": "remote",
+      "tools": ["google_search", "url_context"],
+      "store": true,
+      "background": true,
+      "pollIntervalMs": 4000,
+      "maxTotalTokens": 40000,
+      "sendImages": true,
+      "thinkingLevel": "low",
+      "timeoutMs": 240000
+    },
+    "agy": {
+      "mode": "http",
+      "workspace": "/opt/sonwluma-agy/workspace",
+      "printTimeout": "10m",
+      "model": "",
+      "effort": "low",
+      "extraArgs": [],
+      "keepAliveMinutes": 10,
+      "compactMaxDbMB": 0,
+      "local": {
+        "agyPath": "",
+        "workspace": "",
+        "timeoutMs": 300000
+      },
+      "http": {
+        "url": "",
+        "token": "",
+        "timeoutMs": 300000
+      },
+      "ssh": {
+        "host": "",
+        "user": "",
+        "port": 22,
+        "keyPath": "",
+        "agyPath": "agy",
+        "timeoutMs": 300000
+      }
+    }
+  },
+
+  "chat": {
+    "systemPrompt": "你是在 QQ 里陪人聊天的助手。用自然、简洁的中文回答，不要输出代码、不要生成文件、不要执行任何命令。可以按需使用联网搜索和读取网页来回答时效性问题。不要提及自己是编程代理或 CLI。",
+    "sessionPrompts": [],
+    "maxSegments": 6,
+    "segmentChars": 600,
+    "segmentIntervalMs": 450,
+    "maxInputChars": 8000,
+    "maxConcurrent": 2,
+    "timeoutMs": 300000,
+    "sessionTtlDays": 0,
+    "replyToSender": true,
+    "rateLimitReply": "赶紧换模型！！",
+    "rateLimitCooldownMinutes": 0,
+    "emptyMentionWaitSeconds": 30,
+    "emptyMentionReply": ""
+  },
+
+  "media": {
+    "maxImageMB": 5,
+    "maxImagesPerMessage": 4,
+    "maxFileMB": 20,
+    "textSnippetChars": 2000,
+    "forwardDepth": 2,
+    "inboxDir": "",
+    "asrCommand": "",
+    "asrTimeoutMs": 60000,
+    "ocrCommand": "",
+    "ocrTimeoutMs": 60000
+  },
+
+  "webui": {
+    "host": "127.0.0.1",
+    "port": 7800,
+    "token": ""
+  },
+
+  "logging": {
+    "dir": "",
+    "maxMemoryLines": 200
+  },
+
+  "autostart": {
+    "enabled": false
+  }
+}
