@@ -113,11 +113,3 @@ npm run check
 ```
 
 ---
-
-## GitHub 归档与隐私安全提示
-
-`.gitignore` 已默认忽略所有敏感配置与运行数据（包括 `config/config.json`、`data/`、`logs/`、`bak/`、`node_modules/` 等）。
-
-在推送到公开或私有仓库前，请再次确认不要手动提交包含以下内容的文件：
-- `config/config.json`（含 `GEMINI_API_KEY`、OneBot `accessToken`、SSH 主机与私钥路径）
-- `data/`、`logs/`、`bak/`（含 QQ 群友聊天审计记录、会话 ID 与历史备份）
